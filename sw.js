@@ -1,17 +1,20 @@
 // Prog YaL offline cache.
 // Pages: network first (so updates show up as soon as you are online), cache when offline.
 // Icons and fonts: cache first.
-const CACHE='iron-quest-v5';
+// YaL 2 lives in ./yal2/ with its own worker and cache: this one leaves both alone.
+const CACHE='iron-quest-v6';
+const YAL2=new URL('./yal2',location).pathname;
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>fetch(u,{cache:'reload'}).then(r=>r.ok&&c.put(u,r)).catch(()=>{})))).then(()=>self.skipWaiting()));
 });
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('iron-quest-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const r=e.request,u=new URL(r.url);
   if(r.method!=='GET')return;
   const own=u.origin===location.origin,font=/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
   if(!own&&!font)return;
+  if(own&&(u.pathname===YAL2||u.pathname.startsWith(YAL2+'/')))return;
   const page=r.mode==='navigate'||(own&&/\/$|\.html$|\.webmanifest$/.test(u.pathname));
   if(page){
     e.respondWith(fetch(r,{cache:'no-store'}).then(res=>{

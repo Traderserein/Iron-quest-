@@ -1,0 +1,2 @@
+{"id":"/Iron-quest-/yal2/","name":"YaL 2","short_name":"YaL 2","description":"Suivi du cycle S9 à S16 : quêtes, carte des muscles, CrossFit et Garmin.","lang":"fr","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#110e22","theme_color":"#110e22",
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
