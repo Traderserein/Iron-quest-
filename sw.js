@@ -1,9 +1,9 @@
 // Prog YaL offline cache.
 // Pages: network first (so updates show up as soon as you are online), cache when offline.
 // Icons and fonts: cache first.
-// YaL 2 lives in ./yal2/ with its own worker and cache: this one leaves both alone.
+// YaL 2 and Hybrid Trail 27 live in their own folders with their own worker and cache: this one leaves them alone.
 const CACHE='iron-quest-v6';
-const YAL2=new URL('./yal2',location).pathname;
+const APART=['./yal2','./hybrid-trail-27'].map(p=>new URL(p,location).pathname);
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>fetch(u,{cache:'reload'}).then(r=>r.ok&&c.put(u,r)).catch(()=>{})))).then(()=>self.skipWaiting()));
@@ -14,7 +14,7 @@ self.addEventListener('fetch',e=>{
   if(r.method!=='GET')return;
   const own=u.origin===location.origin,font=/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
   if(!own&&!font)return;
-  if(own&&(u.pathname===YAL2||u.pathname.startsWith(YAL2+'/')))return;
+  if(own&&APART.some(p=>u.pathname===p||u.pathname.startsWith(p+'/')))return;
   const page=r.mode==='navigate'||(own&&/\/$|\.html$|\.webmanifest$/.test(u.pathname));
   if(page){
     e.respondWith(fetch(r,{cache:'no-store'}).then(res=>{
